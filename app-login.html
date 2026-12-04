@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wela - Log in to the app</title><meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000"><link rel="stylesheet" href="style.css?v=3">
+<style>#ts{margin-top:18px;min-height:65px}</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script></head><body>
+<div class="wrap"><nav><a class="logo" href="index.html">Wela</a>
+<div class="links"><a class="l" href="index.html">Home</a><a class="l" href="subscribe.html">Subscribe</a><a class="l" href="download.html">Download</a></div></nav></div>
+
+<div class="wrap"><div class="auth">
+<div id="bad" style="display:none"><h2 style="text-align:left;font-size:26px">Open this from the Wela app</h2>
+<p style="color:var(--muted);margin-top:10px">This page is used to log in to the Wela desktop app. Open the app and click <b>Log in with your browser</b>.</p></div>
+<div id="good" style="display:none"><h2 style="text-align:left;font-size:26px">Log in to the Wela app</h2>
+<form id="form"><label>Email</label><input id="email" type="email" required autocomplete="email">
+<label>Password</label><input id="pw" type="password" required autocomplete="current-password">
+<div id="ts"></div>
+<button class="btn p full" style="margin-top:22px" id="go" type="submit">Log in</button></form>
+<a href="account.html" style="display:block;text-align:center;color:var(--muted);font-size:13px;margin-top:16px">Forgot password?</a>
+<a href="account.html#signup" style="display:block;text-align:center;color:var(--muted);font-size:13px;margin-top:8px">Create an account</a>
+<div class="msg" id="msg"></div></div>
+</div></div>
+
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+const SUPABASE_URL="https://nednklpoyendpwneolwn.supabase.co";
+const SUPABASE_KEY="sb_publishable_1q9ILYq1e0t5QxNrQ-y76w_nTDh_nRC";   // public key, same one as app.js
+const TURNSTILE_SITE_KEY="0x4AAAAAAGGMAJ1fwVRo_eJD";
+const $=id=>document.getElementById(id);
+function show(type,t){const el=$("msg");el.className="msg "+type;el.textContent=t}
+
+// The app opens this page with a port and a random state. Only a local port is ever used.
+const p=new URLSearchParams(location.search);
+const port=Number(p.get("port")),state=p.get("state")||"";
+if(!(Number.isInteger(port)&&port>=1024&&port<=65535&&/^[A-Za-z0-9_-]{16,128}$/.test(state))){$("bad").style.display="block";return}
+$("good").style.display="block";
+
+// Separate login that is NOT saved in this browser, so it never shares or fights with your website login.
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+
+let tsId=null;
+function mountTs(){if(window.turnstile){tsId=turnstile.render("#ts",{sitekey:TURNSTILE_SITE_KEY,theme:"dark"})}else{setTimeout(mountTs,150)}}
+mountTs();
+
+$("form").onsubmit=async e=>{e.preventDefault();
+const captchaToken=window.turnstile&&tsId!==null?turnstile.getResponse(tsId):"";
+if(!captchaToken){show("err","Please complete the check above first.");return}
+$("go").disabled=true;
+try{
+const{data,error}=await sb.auth.signInWithPassword({email:$("email").value.trim().toLowerCase(),password:$("pw").value,options:{captchaToken}});
+if(error){show("err",error.message==="Email not confirmed"?"Please confirm your email first (check your inbox).":"Wrong email or password.");return}
+show("ok","Logged in! Sending you back to the Wela app...");
+// Hand the session to the Wela app listening on THIS computer only (127.0.0.1).
+location.replace("http://127.0.0.1:"+port+"/callback?state="+encodeURIComponent(state)+"&refresh_token="+encodeURIComponent(data.session.refresh_token));
+setTimeout(()=>show("ok","If nothing happened, make sure the Wela app is still open and waiting, then try again."),4000);
+}finally{$("go").disabled=false;if(window.turnstile&&tsId!==null)turnstile.reset(tsId)}};
+});
+</script>
+<footer><div class="wrap"><b class="logo" style="font-size:20px">Wela</b>
+<p>&copy; 2026 Wela. Trading prediction markets involves risk and you can lose money. Past or simulated results do not guarantee future results. Wela is software, not financial advice, and is not affiliated with Polymarket.</p></div></footer></body></html>
