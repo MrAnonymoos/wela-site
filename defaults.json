@@ -3,7 +3,7 @@
   "note": "Edit values.",
   "m15": {
     "min_move_pct": 0.06,
-    "max_move_pct": 0.50,
+    "max_move_pct": 0.60,
     "entry_start_min": 6,
     "entry_end_min": 11,
     "max_reversals": 2,
@@ -13,13 +13,13 @@
     "late_end_min": 13,
     "late_min_move_pct": 0.08,
     "late_max_reversals": 1,
-    "take_profit_pct": 10,
+    "take_profit_pct": 9,
     "stop_loss_pct": 25,
-    "min_entry_price": 0.84,
-    "max_entry_price": 0.89,
+    "min_entry_price": 0.83,
+    "max_entry_price": 0.87,
     "max_bet_usd": 3,
     "max_trades_per_day": 20,
-    "noise_deadband_pct": 0.015
+    "noise_deadband_pct": 0.030
   },
   "h1": {
     "min_move_pct": 0.12,
@@ -33,12 +33,12 @@
     "late_end_min": 59,
     "late_min_move_pct": 0.10,
     "late_max_reversals": 2,
-    "take_profit_pct": 10,
+    "take_profit_pct": 9,
     "stop_loss_pct": 25,
     "min_entry_price": 0.84,
     "max_entry_price": 0.89,
     "max_bet_usd": 3,
     "max_trades_per_day": 10,
-    "noise_deadband_pct": 0.02
+    "noise_deadband_pct": 0.03
   }
 }
