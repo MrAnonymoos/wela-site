@@ -29,13 +29,13 @@ const TURNSTILE_SITE_KEY="0x4AAAAAAGGMAJ1fwVRo_eJD";
 const $=id=>document.getElementById(id);
 function show(type,t){const el=$("msg");el.className="msg "+type;el.textContent=t}
 
-// The app opens this page with a port and a random state. Only a local port is ever used.
+// 
 const p=new URLSearchParams(location.search);
 const port=Number(p.get("port")),state=p.get("state")||"";
 if(!(Number.isInteger(port)&&port>=1024&&port<=65535&&/^[A-Za-z0-9_-]{16,128}$/.test(state))){$("bad").style.display="block";return}
 $("good").style.display="block";
 
-// Separate login that is NOT saved in this browser, so it never shares or fights with your website login.
+
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 
 let tsId=null;
@@ -50,7 +50,7 @@ try{
 const{data,error}=await sb.auth.signInWithPassword({email:$("email").value.trim().toLowerCase(),password:$("pw").value,options:{captchaToken}});
 if(error){show("err",error.message==="Email not confirmed"?"Please confirm your email first (check your inbox).":"Wrong email or password.");return}
 show("ok","Logged in! Sending you back to the Wela app...");
-// Hand the session to the Wela app listening on THIS computer only (127.0.0.1).
+//  (127.0.0.1).
 location.replace("http://127.0.0.1:"+port+"/callback?state="+encodeURIComponent(state)+"&refresh_token="+encodeURIComponent(data.session.refresh_token));
 setTimeout(()=>show("ok","If nothing happened, make sure the Wela app is still open and waiting, then try again."),4000);
 }finally{$("go").disabled=false;if(window.turnstile&&tsId!==null)turnstile.reset(tsId)}};
